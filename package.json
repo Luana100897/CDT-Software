@@ -1,5 +1,5 @@
 {
-  "name": "desafio-frontend",
+  "name": "orion-connect-hub",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -26,5 +26,6 @@
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.46.4",
     "vite": "^7.2.4"
-  }
+  },
+  "description": "Painel profissional de contatos e atendimento"
 }

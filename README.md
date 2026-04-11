@@ -1,73 +1,119 @@
-# React + TypeScript + Vite
+﻿# Orion Connect Hub
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Aplicação web para gestão inteligente de contatos com foco em operação comercial e atendimento rápido via WhatsApp.
 
-Currently, two official plugins are available:
+O projeto foi desenhado com abordagem mobile-first, visual profissional e navegação clara para facilitar uso diário por diferentes perfis de usuário, incluindo pessoas PCD.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Visão geral
 
-## React Compiler
+O Orion Connect Hub centraliza busca, filtro, visualização e contato direto com usuários em uma única interface.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Principais objetivos:
 
-## Expanding the ESLint configuration
+- acelerar localização de contatos
+- reduzir fricção no fluxo de atendimento
+- permitir ação imediata para conversa no WhatsApp
+- manter leitura simples e organizada em qualquer dispositivo
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Recursos implementados
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+- Listagem de contatos com dados de nome, e-mail, telefone, cidade e empresa
+- Filtros combinados por nome, e-mail, telefone e empresa
+- Paginação para navegação objetiva entre resultados
+- Expansão de card para detalhes adicionais
+- Modal de confirmação para iniciar conversa no WhatsApp
+- Estados de interface para carregamento, erro e lista vazia
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+## Arquitetura
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+- React + TypeScript + Vite
+- Componentização por responsabilidade
+- Tipagem explícita para segurança e manutenção
+- Separação de camadas:
+  - `services` para integração de dados
+  - `types` para contratos de domínio
+  - `components` para blocos de UI
+  - `pages` para composição de fluxo
+
+## Estrutura de pastas
+
+```text
+src/
+  components/
+    CardUser.tsx
+    ChatModal.tsx
+    FeedBack.tsx
+    Input.tsx
+    List.tsx
+  pages/
+    Home.tsx
+  services/
+    api.ts
+  types/
+    users.ts
+  App.tsx
+  App.css
+  index.css
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Acessibilidade e usabilidade (PCD)
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+A aplicação foi construída para facilitar entendimento e interação:
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+- labels explícitas nos campos de filtro
+- foco visível para navegação por teclado
+- contraste de cores consistente
+- conteúdo organizado por blocos sem excesso visual
+- mensagens de estado com leitura objetiva
+- layout responsivo para celular e desktop
+
+Boas práticas recomendadas para evolução:
+
+- adicionar atalho de teclado para abrir contato
+- incluir opção de alto contraste configurável
+- adicionar suporte multilíngue
+
+## Como executar localmente
+
+1. Instale as dependências
+
+```bash
+npm install
 ```
+
+2. Inicie o servidor de desenvolvimento
+
+```bash
+npm run dev
+```
+
+3. Acesse no navegador
+
+```text
+http://localhost:5173
+```
+
+## Build de produção
+
+```bash
+npm run build
+npm run preview
+```
+
+## Padrão de código
+
+- Código sem comentários inline
+- Nomeação semântica e leitura direta
+- Componentes focados em responsabilidade única
+- Fluxo de estado previsível com React Hooks
+
+## Roadmap sugerido
+
+- autenticação e perfis de acesso
+- histórico de interações por contato
+- exportação de contatos filtrados
+- integração com CRM
+
+## Licença
+
+Uso interno e evolutivo conforme necessidade do negócio.

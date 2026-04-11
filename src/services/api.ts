@@ -1,59 +1,46 @@
-import type { User } from "../types/users";
+import type { User } from '../types/users'
 
-const CITIES = [
-  "São José dos Campos",
-  "Jacareí",
-  "Taubaté",
-  "Caçapava",
-  "Pindamonhangaba",
-];
+const cityOptions = ['Sao Jose dos Campos', 'Jacarei', 'Taubate', 'Cacapava', 'Pindamonhangaba']
+const companyOptions = [
+  'Orion Connect Hub',
+  'Orion Labs',
+  'Orion Digital',
+  'Orion Software',
+  'Orion Data',
+]
 
-const COMPANIES = [
-  "CDT Software",
-  "CDT Labs",
-  "CDT Digital",
-  "CDT Solutions",
-  "CDT Tech",
-];
+const displayNames = [
+  'Luana Caroline',
+  'Paulina Lopes',
+  'Mariana Oliveira',
+  'Rafael Costa',
+  'Ana Paula Lima',
+  'Joao Martins',
+  'Carla Souza',
+  'Bianca Santos',
+  'Renato Gomes',
+  'Julia Fernandes',
+]
 
 export async function fetchUsers(): Promise<User[]> {
-  const response = await fetch("https://jsonplaceholder.typicode.com/users");
+  const response = await fetch('https://jsonplaceholder.typicode.com/users')
 
   if (!response.ok) {
-    throw new Error("Erro ao buscar usuários");
+    throw new Error('Nao foi possivel buscar os contatos.')
   }
 
-  const data = await response.json();
+  const data = await response.json()
 
-  return data.map((u: any, index: number) => ({
-    id: u.id,
-
-    name:
-      ["Paulina Aparecida", "Luana Caroline", "Mariana Oliveira", "Rafael Costa", "Ana Paula Lima"][
-        index
-      ] ?? u.name,
-
-    email:
-      [
-        "paulina@cdtsoftware.com",
-        "luana@cdtsoftware.com",
-        "mariana@cdtsoftware.com",
-        "rafael@cdtsoftware.com",
-        "ana@cdtsoftware.com",
-      ][index] ?? u.email,
-
-    phone:
-      ["(12) 98816-5018", "(12) 99173-3125", "(21) 98888-1122", "(31) 99666-7788", "(19) 99444-5566"][
-        index
-      ] ?? u.phone,
-
+  return data.map((item: any, index: number) => ({
+    id: item.id,
+    name: displayNames[index] ?? item.name ?? 'Contato sem nome',
+    email: item.email ?? 'email@exemplo.com',
+    phone: item.phone ?? '(00) 90000-0000',
     address: {
-      city: CITIES[index % CITIES.length],
+      city: cityOptions[index % cityOptions.length],
     },
-
-    // ✅ Empresa (alinhado ao desafio)
     company: {
-      name: COMPANIES[index % COMPANIES.length],
+      name: companyOptions[index % companyOptions.length],
     },
-  }));
+  }))
 }

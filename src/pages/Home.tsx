@@ -1,210 +1,210 @@
-import { useEffect, useMemo, useState } from "react";
-import type { User } from "../types/users";
-import { fetchUsers } from "../services/api";
-import SearchInput from "../components/Input";
-import UserList from "../components/List";
-import FeedbackState from "../components/FeedBack";
-import ConfirmChatModal from "../components/ChatModal";
+import { useEffect, useMemo, useState } from 'react'
+import SearchInput from '../components/Input'
+import UserList from '../components/List'
+import FeedbackState from '../components/FeedBack'
+import ConfirmChatModal from '../components/ChatModal'
+import { fetchUsers } from '../services/api'
+import type { User } from '../types/users'
+
+type SearchFilters = {
+  name: string
+  email: string
+  phone: string
+  company: string
+}
+
+const ITEMS_PER_PAGE = 5
 
 export default function Home() {
-  const [users, setUsers] = useState<User[]>([]);
+  const [users, setUsers] = useState<User[]>([])
+  const [filters, setFilters] = useState<SearchFilters>({
+    name: '',
+    email: '',
+    phone: '',
+    company: '',
+  })
+  const [isLoading, setIsLoading] = useState(true)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [currentPage, setCurrentPage] = useState(1)
+  const [selectedUser, setSelectedUser] = useState<User | null>(null)
+  const [isModalOpen, setIsModalOpen] = useState(false)
 
-  // buscas
-  const [searchName, setSearchName] = useState("");
-  const [searchEmail, setSearchEmail] = useState("");
-  const [searchPhone, setSearchPhone] = useState("");
-  const [searchCompany, setSearchCompany] = useState("");
-
-  // estados
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  // paginação
-  const [page, setPage] = useState(1);
-  const ITEMS_PER_PAGE = 4;
-
-  // modal
-  const [selectedUser, setSelectedUser] = useState<User | null>(null);
-  const [openModal, setOpenModal] = useState(false);
-
-  async function load() {
+  const loadUsers = async () => {
     try {
-      setLoading(true);
-      setError(null);
-      const data = await fetchUsers();
-      setUsers(data);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Erro inesperado.");
+      setIsLoading(true)
+      setErrorMessage(null)
+      const data = await fetchUsers()
+      setUsers(data)
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : 'Erro inesperado ao buscar contatos.')
     } finally {
-      setLoading(false);
+      setIsLoading(false)
     }
   }
 
   useEffect(() => {
-    load();
-  }, []);
+    loadUsers()
+  }, [])
 
-  // reset page quando alterar busca
   useEffect(() => {
-    setPage(1);
-  }, [searchName, searchEmail, searchPhone, searchCompany]);
+    setCurrentPage(1)
+  }, [filters])
 
   const filteredUsers = useMemo(() => {
-    const nameTerm = searchName.trim().toLowerCase();
-    const emailTerm = searchEmail.trim().toLowerCase();
-    const phoneTerm = searchPhone.trim().toLowerCase();
-    const companyTerm = searchCompany.trim().toLowerCase();
+    const normalizedFilters = {
+      name: filters.name.trim().toLowerCase(),
+      email: filters.email.trim().toLowerCase(),
+      phone: filters.phone.trim().toLowerCase(),
+      company: filters.company.trim().toLowerCase(),
+    }
 
-    return users.filter((u) => {
-      const name = (u.name ?? "").toLowerCase();
-      const email = (u.email ?? "").toLowerCase();
-      const phone = (u.phone ?? "").toLowerCase();
-      const company = (u.company?.name ?? "").toLowerCase(); // ✅ empresa
+    return users.filter((user) => {
+      const candidate = {
+        name: user.name.toLowerCase(),
+        email: user.email.toLowerCase(),
+        phone: user.phone.toLowerCase(),
+        company: user.company.name.toLowerCase(),
+      }
 
       return (
-        (nameTerm ? name.includes(nameTerm) : true) &&
-        (emailTerm ? email.includes(emailTerm) : true) &&
-        (phoneTerm ? phone.includes(phoneTerm) : true) &&
-        (companyTerm ? company.includes(companyTerm) : true)
-      );
-    });
-  }, [users, searchName, searchEmail, searchPhone, searchCompany]);
+        (normalizedFilters.name ? candidate.name.includes(normalizedFilters.name) : true) &&
+        (normalizedFilters.email ? candidate.email.includes(normalizedFilters.email) : true) &&
+        (normalizedFilters.phone ? candidate.phone.includes(normalizedFilters.phone) : true) &&
+        (normalizedFilters.company ? candidate.company.includes(normalizedFilters.company) : true)
+      )
+    })
+  }, [filters, users])
 
-  const totalPages = Math.max(1, Math.ceil(filteredUsers.length / ITEMS_PER_PAGE));
+  const totalPages = Math.max(1, Math.ceil(filteredUsers.length / ITEMS_PER_PAGE))
 
   const paginatedUsers = useMemo(() => {
-    const start = (page - 1) * ITEMS_PER_PAGE;
-    return filteredUsers.slice(start, start + ITEMS_PER_PAGE);
-  }, [filteredUsers, page]);
+    const startIndex = (currentPage - 1) * ITEMS_PER_PAGE
+    return filteredUsers.slice(startIndex, startIndex + ITEMS_PER_PAGE)
+  }, [currentPage, filteredUsers])
 
-  function goPrev() {
-    setPage((p) => Math.max(1, p - 1));
+  const updateFilter = (field: keyof SearchFilters, value: string) => {
+    setFilters((previous) => ({ ...previous, [field]: value }))
   }
 
-  function goNext() {
-    setPage((p) => Math.min(totalPages, p + 1));
+  const handleSelectUser = (user: User) => {
+    setSelectedUser(user)
+    setIsModalOpen(true)
   }
 
-  function handleSelectUser(user: User) {
-    setSelectedUser(user);
-    setOpenModal(true);
-  }
-
-  function handleConfirmChat(user: User) {
-    const phoneDigits = (user.phone ?? "").replace(/\D/g, "");
+  const handleConfirmChat = (user: User) => {
+    const phoneDigits = user.phone.replace(/\D/g, '')
     if (phoneDigits) {
-      window.open(`https://wa.me/55${phoneDigits}`, "_blank");
+      window.open(`https://wa.me/55${phoneDigits}`, '_blank', 'noopener,noreferrer')
     }
-    setOpenModal(false);
+    setIsModalOpen(false)
   }
 
   return (
-    <div style={{ maxWidth: 900, margin: "0 auto", padding: 24 }}>
-      <div style={{ textAlign: "center", marginBottom: 16 }}>
-        <img
-          src="/cdt.jpeg"
-          alt="CDT Software"
-          style={{ maxWidth: 340, width: "100%", marginBottom: 8 }}
-        />
-        <h1 style={{ margin: 0, fontSize: 40 }}>Usuários</h1>
-      </div>
+    <div className="app-shell">
+      <header className="hero">
+        <div className="brand">
+          <img src="/logo-orion.svg" alt="Logo Orion Connect Hub" />
+          <div>
+            <p className="brand-kicker">Orion Connect Hub</p>
+            <h1>Painel de Contatos</h1>
+          </div>
+        </div>
+        <p>
+          Central inteligente para localizar contatos, filtrar dados com rapidez e iniciar conversa no
+          WhatsApp com poucos cliques.
+        </p>
+      </header>
 
-      {/* BUSCAS */}
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(4, 1fr)",
-          gap: 12,
-          marginBottom: 16,
-        }}
-      >
-        <SearchInput value={searchName} onChange={setSearchName} placeholder="Buscar por nome" />
-        <SearchInput value={searchEmail} onChange={setSearchEmail} placeholder="Buscar por e-mail" />
-        <SearchInput value={searchPhone} onChange={setSearchPhone} placeholder="Buscar por telefone" />
-        <SearchInput
-          value={searchCompany}
-          onChange={setSearchCompany}
-          placeholder="Buscar por empresa"
-        />
-      </div>
+      <main className="content-grid" aria-label="Painel de contatos Orion Connect Hub">
+        <section className="panel" aria-labelledby="filters-title">
+          <div className="panel-header">
+            <h2 id="filters-title">Filtros de busca</h2>
+            <span>{filteredUsers.length} contato(s) encontrado(s)</span>
+          </div>
 
-      {/* LISTA + PAGINAÇÃO */}
-      <div
-        style={{
-          borderRadius: 14,
-          border: "1px solid #eee",
-          background: "white",
-          overflow: "hidden",
-        }}
-      >
-        <div style={{ padding: 12 }}>
-          {loading && <FeedbackState type="loading" />}
+          <div className="filters-grid">
+            <SearchInput
+              label="Nome"
+              value={filters.name}
+              onChange={(value) => updateFilter('name', value)}
+              placeholder="Buscar por nome"
+            />
+            <SearchInput
+              label="E-mail"
+              value={filters.email}
+              onChange={(value) => updateFilter('email', value)}
+              placeholder="Buscar por e-mail"
+            />
+            <SearchInput
+              label="Telefone"
+              value={filters.phone}
+              onChange={(value) => updateFilter('phone', value)}
+              placeholder="Buscar por telefone"
+            />
+            <SearchInput
+              label="Empresa"
+              value={filters.company}
+              onChange={(value) => updateFilter('company', value)}
+              placeholder="Buscar por empresa"
+            />
+          </div>
+        </section>
 
-          {!loading && error && (
+        <section className="panel" aria-labelledby="results-title">
+          <div className="panel-header">
+            <h2 id="results-title">Resultados</h2>
+            <span>
+              P�gina {currentPage} de {totalPages}
+            </span>
+          </div>
+
+          {isLoading && <FeedbackState type="loading" />}
+
+          {!isLoading && errorMessage && (
             <FeedbackState
               type="error"
-              message={error}
-              actionLabel="Tentar novamente"
-              onAction={load}
+              message={errorMessage}
+              actionLabel="Recarregar"
+              onAction={loadUsers}
             />
           )}
 
-          {!loading && !error && (
+          {!isLoading && !errorMessage && filteredUsers.length === 0 && (
+            <FeedbackState type="empty" message="Nenhum contato encontrado com os filtros informados." />
+          )}
+
+          {!isLoading && !errorMessage && filteredUsers.length > 0 && (
             <>
               <UserList users={paginatedUsers} onSelect={handleSelectUser} />
-
-              {filteredUsers.length === 0 && (
-                <div style={{ marginTop: 12 }}>
-                  <FeedbackState type="empty" message="Nenhum usuário encontrado." />
-                </div>
-              )}
+              <nav className="pagination" aria-label="Pagina��o de contatos">
+                <button
+                  className="btn btn-secondary"
+                  onClick={() => setCurrentPage((previous) => Math.max(1, previous - 1))}
+                  disabled={currentPage === 1}
+                  type="button"
+                >
+                  Anterior
+                </button>
+                <button
+                  className="btn btn-secondary"
+                  onClick={() => setCurrentPage((previous) => Math.min(totalPages, previous + 1))}
+                  disabled={currentPage === totalPages}
+                  type="button"
+                >
+                  Pr�xima
+                </button>
+              </nav>
             </>
           )}
-        </div>
+        </section>
+      </main>
 
-        {/* PAGINAÇÃO */}
-        {!loading && !error && filteredUsers.length > 0 && (
-          <div
-            style={{
-              borderTop: "1px solid #eee",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: 12,
-              padding: "12px",
-              background: "white",
-            }}
-          >
-            <button
-              onClick={goPrev}
-              disabled={page === 1}
-              style={{ padding: "10px 12px", opacity: page === 1 ? 0.5 : 1 }}
-            >
-              Anterior
-            </button>
-
-            <span>
-              Página <strong>{page}</strong> de <strong>{totalPages}</strong>
-            </span>
-
-            <button
-              onClick={goNext}
-              disabled={page === totalPages}
-              style={{ padding: "10px 12px", opacity: page === totalPages ? 0.5 : 1 }}
-            >
-              Próxima
-            </button>
-          </div>
-        )}
-      </div>
-
-      {/* MODAL */}
       <ConfirmChatModal
-        open={openModal}
+        open={isModalOpen}
         user={selectedUser}
-        onClose={() => setOpenModal(false)}
+        onClose={() => setIsModalOpen(false)}
         onConfirm={handleConfirmChat}
       />
     </div>
-  );
+  )
 }
