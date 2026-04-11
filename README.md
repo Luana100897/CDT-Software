@@ -1,4 +1,4 @@
-﻿# Orion Connect Hub
+# Orion Connect Hub
 
 Aplicação web para gestão inteligente de contatos com foco em operação comercial e atendimento rápido via WhatsApp.
 
@@ -117,3 +117,4 @@ npm run preview
 ## Licença
 
 Uso interno e evolutivo conforme necessidade do negócio.
+

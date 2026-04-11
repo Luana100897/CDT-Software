@@ -154,7 +154,7 @@ export default function Home() {
           <div className="panel-header">
             <h2 id="results-title">Resultados</h2>
             <span>
-              Página {currentPage} de {totalPages}
+              Pagina {currentPage} de {totalPages}
             </span>
           </div>
 
@@ -176,7 +176,7 @@ export default function Home() {
           {!isLoading && !errorMessage && filteredUsers.length > 0 && (
             <>
               <UserList users={paginatedUsers} onSelect={handleSelectUser} />
-              <nav className="pagination" aria-label="Paginação de contatos">
+              <nav className="pagination" aria-label="Paginacao de contatos">
                 <button
                   className="btn btn-secondary"
                   onClick={() => setCurrentPage((previous) => Math.max(1, previous - 1))}
@@ -191,7 +191,7 @@ export default function Home() {
                   disabled={currentPage === totalPages}
                   type="button"
                 >
-                  Próxima
+                  Proxima
                 </button>
               </nav>
             </>
@@ -208,3 +208,5 @@ export default function Home() {
     </div>
   )
 }
+
+

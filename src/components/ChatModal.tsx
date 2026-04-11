@@ -15,7 +15,7 @@ export default function ConfirmChatModal({ open, user, onClose, onConfirm }: Pro
       <div className="modal-card" onClick={(event) => event.stopPropagation()}>
         <h2 id="chat-modal-title">Abrir conversa no WhatsApp</h2>
         <p>
-          Você deseja iniciar conversa com <strong>{user.name}</strong>?
+          Voce deseja iniciar conversa com <strong>{user.name}</strong>?
         </p>
         <div className="modal-meta">
           <span>{user.email}</span>
@@ -34,3 +34,5 @@ export default function ConfirmChatModal({ open, user, onClose, onConfirm }: Pro
     </div>
   )
 }
+
+

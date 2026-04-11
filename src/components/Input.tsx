@@ -17,3 +17,5 @@ export default function SearchInput({ label, value, onChange, placeholder }: Pro
     </label>
   )
 }
+
+
